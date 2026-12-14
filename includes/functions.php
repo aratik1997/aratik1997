@@ -16,6 +16,16 @@ function save_data(array $data): bool {
     return file_put_contents(DATA_FILE, $json) !== false;
 }
 
+/**
+ * A local asset's URL stamped with its modification time. The site sits
+ * behind Cloudflare, which keeps CSS and JS for hours: a changed file gets a
+ * new URL, so visitors get it straight away instead of the cached old copy.
+ */
+function asset(string $path): string {
+    $mtime = @filemtime(__DIR__ . '/../' . $path);
+    return $mtime ? $path . '?v=' . $mtime : $path;
+}
+
 function e(?string $value): string {
     return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8');
 }
@@ -102,8 +112,7 @@ function inline_brand_icon(?string $name): ?array {
     return $icons[$key] ?? null;
 }
 
-function lang_color(?string $language): string {
-    $colors = [
+const LANG_COLORS = [
         'PHP' => '#4F5D95',
         'JavaScript' => '#F1E05A',
         'TypeScript' => '#3178C6',
@@ -117,6 +126,8 @@ function lang_color(?string $language): string {
         'Hack' => '#878787',
         'C++' => '#F34B7D',
         'C' => '#555555',
-    ];
-    return $colors[$language ?? ''] ?? '#8B5CF6';
+];
+
+function lang_color(?string $language): string {
+    return LANG_COLORS[$language ?? ''] ?? '#8B5CF6';
 }
